@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+# 認証情報・トークン（誤コミット防止）
+tokens.json
+.env
+.env.*
+*.pem
+
+.DS_Store

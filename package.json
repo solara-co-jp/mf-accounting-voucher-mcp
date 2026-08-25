@@ -1,0 +1,28 @@
+{
+  "name": "mf-accounting-voucher-mcp",
+  "version": "0.1.0",
+  "description": "マネーフォワード クラウド会計の公式MCP未対応機能（証憑添付・添付解除・仕訳削除）を補完するローカルMCPサーバー",
+  "type": "module",
+  "bin": {
+    "mf-accounting-voucher-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "auth": "node dist/auth-cli.js",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "typescript": "^5.6.0"
+  }
+}
