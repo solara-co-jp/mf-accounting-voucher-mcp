@@ -80,7 +80,7 @@ export async function getAccessToken(forceRefresh = false): Promise<string> {
   const tokens = loadTokens();
   if (!tokens) {
     throw new Error(
-      "トークンが保存されていません。`npm run auth` で認可を完了してください。"
+      "トークンが保存されていません。`pnpm run auth` で認可を完了してください。"
     );
   }
   if (!forceRefresh && Date.now() < tokens.expires_at) {
@@ -88,7 +88,7 @@ export async function getAccessToken(forceRefresh = false): Promise<string> {
   }
   if (!tokens.refresh_token) {
     throw new Error(
-      "refresh_token がありません。`npm run auth` を再実行してください。"
+      "refresh_token がありません。`pnpm run auth` を再実行してください。"
     );
   }
   const refreshed = await tokenRequest({

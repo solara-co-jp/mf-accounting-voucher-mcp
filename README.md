@@ -30,7 +30,7 @@
 ### 2. インストールとビルド
 
 ```bash
-npm install && npm run build
+pnpm install && pnpm run build
 ```
 
 ### 3. 環境変数の設定
@@ -52,7 +52,7 @@ export MF_CLIENT_SECRET="（クライアントシークレット）"
 ### 4. 初回認可
 
 ```bash
-npm run auth
+pnpm run auth
 ```
 
 ブラウザが開くので、マネーフォワードにログインして認可します。トークンは `~/.mf-accounting-voucher-mcp/tokens.json`（mode 600）に保存され、以後は自動でリフレッシュされます。
@@ -126,5 +126,5 @@ scripts/mf-accounting-voucher-mcp.sh auth
 ## 注意
 
 - MFのファイル種別・サイズ・枚数の正確な制限は公式仕様書 `/specs/vouchers` を参照してください（本サーバーの上限はローカル側の安全弁です）
-- **事業者（オフィス）の切り替え**は `npm run auth` の再実行で行います
+- **事業者（オフィス）の切り替え**は `pnpm run auth` の再実行で行います
 - `delete_journal` は取り消しできません。呼び出し側（LLM）はユーザーの明示的な確認を取ってから実行する設計です
