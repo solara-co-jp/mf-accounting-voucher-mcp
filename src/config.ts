@@ -1,5 +1,29 @@
+import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import * as util from "node:util";
+
+function readEnvFile(filePath: string | undefined): NodeJS.Dict<string> {
+  if (!filePath) return {};
+  if (typeof util.parseEnv !== "function") {
+    throw new Error("MF_ENV_FILE を使うには Node.js 20.12.0 以降が必要です。");
+  }
+
+  try {
+    // 1Password のローカルマウントは名前付きパイプとして提供される。
+    return util.parseEnv(readFileSync(filePath, "utf8"));
+  } catch {
+    throw new Error(
+      "MF_ENV_FILE を読み込めませんでした。パスと 1Password のマウント状態を確認してください。"
+    );
+  }
+}
+
+const fileEnv = readEnvFile(process.env.MF_ENV_FILE);
+
+function getEnv(name: string): string | undefined {
+  return process.env[name] ?? fileEnv[name];
+}
 
 // MF クラウド会計 API v3
 export const API_BASE = "https://api-accounting.moneyforward.com";
@@ -12,20 +36,20 @@ export const SCOPES = [
   "mfc/accounting/journal.write",
 ];
 
-export const CLIENT_ID = process.env.MF_CLIENT_ID ?? "";
-export const CLIENT_SECRET = process.env.MF_CLIENT_SECRET ?? "";
+export const CLIENT_ID = getEnv("MF_CLIENT_ID") ?? "";
+export const CLIENT_SECRET = getEnv("MF_CLIENT_SECRET") ?? "";
 
-export const REDIRECT_PORT = Number(process.env.MF_REDIRECT_PORT ?? "53682");
+export const REDIRECT_PORT = Number(getEnv("MF_REDIRECT_PORT") ?? "53682");
 export const REDIRECT_URI =
-  process.env.MF_REDIRECT_URI ?? `http://127.0.0.1:${REDIRECT_PORT}/callback`;
+  getEnv("MF_REDIRECT_URI") ?? `http://127.0.0.1:${REDIRECT_PORT}/callback`;
 
 export const TOKEN_PATH =
-  process.env.MF_TOKEN_PATH ??
+  getEnv("MF_TOKEN_PATH") ??
   path.join(os.homedir(), ".mf-accounting-voucher-mcp", "tokens.json");
 
-export const MAX_FILE_MB = Number(process.env.MF_MAX_FILE_MB ?? "20");
+export const MAX_FILE_MB = Number(getEnv("MF_MAX_FILE_MB") ?? "20");
 
-export const ALLOWED_EXT = (process.env.MF_ALLOWED_EXT ?? ".pdf,.jpg,.jpeg,.png")
+export const ALLOWED_EXT = (getEnv("MF_ALLOWED_EXT") ?? ".pdf,.jpg,.jpeg,.png")
   .split(",")
   .map((s) => s.trim().toLowerCase())
   .filter((s) => s.length > 0);

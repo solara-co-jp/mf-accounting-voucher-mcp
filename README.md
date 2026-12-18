@@ -35,6 +35,8 @@ pnpm install && pnpm run build
 
 ### 3. 環境変数の設定
 
+1Password を使う場合は [1Password Environments での設定](#1password-environments-での設定) に進んでください。シェルから直接設定する場合は以下を実行します。
+
 ```bash
 export MF_CLIENT_ID="（クライアントID）"
 export MF_CLIENT_SECRET="（クライアントシークレット）"
@@ -57,11 +59,43 @@ pnpm run auth
 
 ブラウザが開くので、マネーフォワードにログインして認可します。トークンは `~/.mf-accounting-voucher-mcp/tokens.json`（mode 600）に保存され、以後は自動でリフレッシュされます。
 
+## 1Password Environments での設定
+
+macOS / Linux と Node.js 20.12.0 以降で利用できます。
+
+1. 1Password デスクトップアプリの **Developer → View Environments** で、この MCP 用の Environment に `MF_CLIENT_ID` と `MF_CLIENT_SECRET` を登録します。上の表にある任意の設定も追加できます。
+2. **Connect to → Local .env file** で、リポジトリ直下の `.env.1password` などにマウントします。読み取り時に 1Password の承認画面が出たら許可します。[1Password のマウント手順](https://www.1password.dev/environments/local-env-file)
+3. マウント先を `MF_ENV_FILE` に指定して初回認可を行います。
+
+   ```bash
+   MF_ENV_FILE="$PWD/.env.1password" pnpm run auth
+   ```
+
+手動で MCP を起動する場合も、同じ `MF_ENV_FILE` を `pnpm start` に渡します。シェルや MCP クライアントが設定済みの `MF_*` 変数は、マウント内の同名の値より優先されます。
+
 ## Claude Desktop / Cowork への登録
 
 一度登録すれば、クライアントの起動時にMCPサーバーは**自動で立ち上がります**。日常的に手動起動する操作は不要です。
 
-### 推奨: キーチェーン利用（シークレットを設定ファイルに書かない）
+### 1Password Environments を利用する場合
+
+`claude_desktop_config.json` の `mcpServers` に以下を設定します。パスは実際のインストール先とマウント先の絶対パスに置き換えてください。既に起動スクリプトを登録している場合は `env` を追加します。
+
+```json
+{
+  "mcpServers": {
+    "mf-accounting-voucher-mcp": {
+      "command": "/path/to/mf-accounting-voucher-mcp/scripts/mf-accounting-voucher-mcp.sh",
+      "args": [],
+      "env": {
+        "MF_ENV_FILE": "/path/to/mf-accounting-voucher-mcp/.env.1password"
+      }
+    }
+  }
+}
+```
+
+### macOS キーチェーンを利用する場合
 
 初回のみ、認証情報をmacOSキーチェーンに登録します:
 

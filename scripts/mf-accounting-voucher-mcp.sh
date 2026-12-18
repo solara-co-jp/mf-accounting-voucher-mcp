@@ -1,6 +1,7 @@
 #!/bin/bash
 # mf-accounting-voucher-mcp 起動ラッパー
-# 認証情報を macOS キーチェーンから取得して MCP サーバーを起動する。
+# MF_ENV_FILE を指定すると、マウント済みの .env を Node.js が読み込む。
+# 未指定の場合は macOS キーチェーンから認証情報を取得する。
 # 環境変数 MF_CLIENT_ID / MF_CLIENT_SECRET が既に設定されていればそちらを優先。
 #
 # キーチェーンへの登録（初回のみ）:
@@ -13,6 +14,15 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+ENTRYPOINT="$DIR/dist/index.js"
+if [ "${1:-}" = "auth" ]; then
+  ENTRYPOINT="$DIR/dist/auth-cli.js"
+fi
+
+if [ -n "${MF_ENV_FILE:-}" ]; then
+  exec node "$ENTRYPOINT"
+fi
 
 if [ -z "${MF_CLIENT_ID:-}" ]; then
   MF_CLIENT_ID="$(security find-generic-password -s mf-accounting-voucher-mcp -a client_id -w 2>/dev/null)" || {
@@ -34,7 +44,4 @@ if [ -z "${MF_CLIENT_SECRET:-}" ]; then
   export MF_CLIENT_SECRET
 fi
 
-if [ "${1:-}" = "auth" ]; then
-  exec node "$DIR/dist/auth-cli.js"
-fi
-exec node "$DIR/dist/index.js"
+exec node "$ENTRYPOINT"
